@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GesellAC // ARCHIVE 00:11.4</title>
+  <!--
+    ============================================================
+    GESELLAC_ARCHIVE_DUMP // SEASON_0_BACKUP
+    status: tray_closed | player: MothInTheDiscTray | ping: 0ms
+    subsurface_partition: /dev/y42 [UNMOUNTED]
+    ============================================================
+  -->
+  <style>
+    :root {
+      --bg: #07080a;
+      --panel: #0d0f13;
+      --text: #c8d0d8;
+      --muted: #626b75;
+      --aqua: #4dd0e1;
+      --red: #d94141;
+      --green: #69d18b;
+      --sculk: #14b8a6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Consolas", "Courier New", monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.35s ease;
+    }
+    body.deep-sector {
+      background: #04090b;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+    .terminal {
+      width: 100%;
+      max-width: 860px;
+      background: var(--panel);
+      border: 1px solid #1e232b;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      padding: 22px;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    body.deep-sector .terminal {
+      background: #071014;
+      border-color: #133b42;
+      box-shadow: 0 20px 70px rgba(0, 45, 50, 0.55);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e232b;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    body.deep-sector .header { border-bottom-color: #133b42; }
+    .badge { color: var(--aqua); font-weight: bold; }
+    .err { color: var(--red); }
+    .ok { color: var(--green); }
+    .muted { color: var(--muted); }
+    .sculk { color: var(--sculk); }
+    /* Solid black redaction bar — highlighting and copy-pasting reveals the text! */
+    .redacted {
+      background: #000000;
+      color: #000000;
+      padding: 0 4px;
+      border-radius: 1px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .redacted::selection {
+      background: #000000;
+      color: #000000;
+    }
+    #output {
+      height: 440px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      font-size: 14px;
+      padding-right: 6px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      border-top: 1px solid #1e232b;
+      padding-top: 12px;
+      align-items: center;
+    }
+    body.deep-sector .input-row { border-top-color: #133b42; }
+    .prompt { color: var(--aqua); font-weight: bold; white-space: nowrap; }
+    #cmd {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    a { color: var(--aqua); text-decoration: underline; }
+    .flicker { animation: flicker 4.5s infinite; }
+    @keyframes flicker {
+      0%, 96%, 100% { opacity: 1; }
+      97% { opacity: 0.35; }
+      98% { opacity: 0.9; }
+      99% { opacity: 0.2; }
+    }
+    /* Interactive Frequency Tuner Panel */
+    #tuner-panel {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      background: #050c0f;
+      border: 1px solid #1a545e;
+    }
+    #tuner-panel.open { display: block; }
+    .tuner-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .tuner-field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .tuner-field input {
+      width: 100%;
+      background: #09171c;
+      border: 1px solid #1e4b54;
+      color: var(--aqua);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 6px 8px;
+    }
+    .tuner-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .tuner-btn {
+      background: #10373f;
+      color: var(--aqua);
+      border: 1px solid #1f6a77;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tuner-btn:hover { background: #164c57; }
+    #tuner-status { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="terminal">
+    <div class="header">
+      <div id="hdr-left"><span class="badge">GesellAC</span> <span class="muted">&raquo;</span> SEASON_0_ARCHIVE // <span class="err flicker">00:11.4</span></div>
+      <div id="hdr-right" class="muted">STATUS: <span class="err">1 SESSION STILL OPEN</span></div>
+    </div>
+    <div id="output"></div>
+    <div id="tuner-panel">
+      <div class="badge">GESELLAC // SUBSURFACE ACOUSTIC TUNER [SECTOR Y=-42]</div>
+      <div class="tuner-grid">
+        <div class="tuner-field">
+          <label for="t-freq">FREQ_HZ</label>
+          <input id="t-freq" type="number" value="100" />
+        </div>
+        <div class="tuner-field">
+          <label for="t-offset">DEPTH_OFFSET</label>
+          <input id="t-offset" type="number" value="0" />
+        </div>
+        <div class="tuner-field">
+          <label for="t-chan">CHANNEL_ID</label>
+          <input id="t-chan" type="number" value="1" />
+        </div>
+      </div>
+      <div class="tuner-actions">
+        <button class="tuner-btn" id="t-lock">LOCK SIGNAL</button>
+        <button class="tuner-btn" id="t-close">CLOSE</button>
+        <span id="tuner-status" class="muted">SIGNAL: UNLOCKED // STATIC</span>
+      </div>
+    </div>
+    <div class="input-row">
+      <span id="prompt-label" class="prompt">archive@gesellschaft:~$</span>
+      <input id="cmd" type="text" autocomplete="off" autofocus placeholder="type 'help' or 'unlock <key>'" />
+    </div>
+  </div>
+
+  <script>
+    const out = document.getElementById('output');
+    const cmd = document.getElementById('cmd');
+    const promptLabel = document.getElementById('prompt-label');
+    const hdrLeft = document.getElementById('hdr-left');
+    const hdrRight = document.getElementById('hdr-right');
+    const tunerPanel = document.getElementById('tuner-panel');
+    const tunerStatus = document.getElementById('tuner-status');
+
+    const unlocked = new Set();
+    let mode = 'PART1'; // 'PART1' | 'DEEP' | 'SSH_PASS' | 'SSH_NODE'
+    let cwd = '/';
+
+    // ---------------- PART 1: MothInTheDiscTray (100% Preserved) ----------------
+    const FILES = {
+      'DISC': {
+        name: 'chat_log_final.txt',
+        content: [
+          '--- [SEASON 0 // FINAL BACKUP // 00:11.4] ---',
+          '[23:54:12] <kuro_v2> yo im hopping off for tonight, ggs',
+          '[23:54:29] <MothInTheDiscTray> wait already? we didnt finish the wall',
+          '[23:54:41] <kuro_v2> season 1 is soon anyway bro go sleep',
+          '[23:59:48] <MothInTheDiscTray> wait are we resetting tonight??',
+          '[23:59:51] <MothInTheDiscTray> hello?',
+          '[23:59:55] <MothInTheDiscTray> im still in a fight hold on',
+          '[00:00:02] MothInTheDiscTray has reached the goal [Postmortal]',
+          '[00:00:11] GesellAC >> MothInTheDiscTray failed Simulation* (xNaN) [0ms] [client=???]',
+          '[00:00:11] [SERVER] Archiving world to backup disc...',
+          '',
+          'ATTACHED FRAME: <a href="evidence/frame_00114.png" download>evidence/frame_00114.png</a>'
+        ].join('\n')
+      },
+      '72000': {
+        name: 'team_roster.txt',
+        content: [
+          '--- [TEAM ROSTER // ARCHIVE SNAPSHOT] ---',
+          'PLAYER               | ROLE / NOTE                       | LAST SEEN',
+          '---------------------------------------------------------------------------',
+          'kuro_v2              | base builder, always left doors   | SEASON 0 WIPE',
+          '                     | open, went to sleep at 11pm       |',
+          'zenith_pvp           | pot brewer, swore speed 1 was     | SEASON 0 WIPE',
+          '                     | better than sprint jumping        |',
+          'rev_09               | mined 1x2 tunnels for 4 hours     | UNKNOWN (Y=-42?)',
+          '                     | straight while muted in vc        |',
+          'Boleng               | #1 opp — only guy who could keep  | SEASON 0 WIPE',
+          '                     | up in 1s, still owes me a runback |',
+          'MothInTheDiscTray    | CONNECTED [0ms] // still in match | 00:11.4',
+          '',
+          'AUDIO FRAGMENT RECOVERED: <a href="evidence/static_00114.wav" download>evidence/static_00114.wav</a>'
+        ].join('\n')
+      },
+      'BOLENG': {
+        name: 'sparring_log_04.txt',
+        content: [
+          '--- [PRACTICE ARENA // 02:14 AM // ARCHIVED] ---',
+          '[02:13:41] <Boleng> bro how did u water out of that already',
+          '[02:13:46] <MothInTheDiscTray> im not lt5 bro come on',
+          '[02:13:52] <Boleng> ur actually carried by cobwebs run it back',
+          '[02:13:58] <MothInTheDiscTray> u literally tried to mace me twice',
+          '[02:14:04] <Boleng> LMAO 3-2 im up, gn bro',
+          '[02:14:11] <MothInTheDiscTray> nah dont log off ur up by 1',
+          '[02:14:14] Boleng left the game',
+          '',
+          '<span class="muted">// note: MothInTheDiscTray is still waiting for the runback.</span>'
+        ].join('\n')
+      },
+      'QUIETROOM': {
+        name: 'personal_note.txt',
+        content: [
+          '--- [UNSENT DRAFT // MOTHINTHEDISCTRAY] ---',
+          'it was loud in the house again tonight.',
+          'i put my headset on even when nobody is in vc just so it feels quieter.',
+          'kuro and zenith dont really know, they just think i grind too much.',
+          'boleng always asks why im still on at 3am and i just say im practicing mace.',
+          'i dont care about the rank that much. i just didnt want to log off',
+          'and sit in the dark again.',
+          'when the server wiped everyone moved on. nobody pinged me.',
+          'so i kept the chunk loaded.'
+        ].join('\n')
+      },
+      'SAVEDME': {
+        name: 'side_b.txt',
+        content: [
+          '--- [SIDE B] ---',
+          'this server saved me. thats why i couldnt leave it.',
+          '',
+          'three nights without closing your eyes.',
+          'dont hide under a roof when the sky breaks.',
+          'wait for the flash.',
+          '',
+          'finish the match.'
+        ].join('\n')
+      }
+    };
+
+    // ---------------- PART 2: GesellAC // DEEP_SECTOR (/dev/y42) ----------------
+    const DEEP_FS = {
+      '/README.txt': [
+        'GESELLAC DEEP_SECTOR PARTITION (/dev/y42)',
+        '------------------------------------------------------------',
+        'MOUNT STATUS : READ_ONLY (CORRUPTED CHUNK LOCK)',
+        'SUBJECT      : rev_09 [FLAGGED: GhostBlock / PacketOrder]',
+        'NOTE         : Surface archive closed. Subsurface telemetry active.',
+        'Use standard commands: ls [-a], cd, cat, grep, ssh, tune <KEY>, unmount'
+      ].join('\n'),
+
+      '/.hidden_note': [
+        '--- [rev_09 // 03:17 AM] ---',
+        'dont open the sonar scan in chrome bro, look at the raw file.',
+        'gesellac leaves garbage at the bottom of the png.'
+      ].join('\n'),
+
+      '/etc/gesellac_policy.txt': [
+        'GESELLAC AUTOMATED TELEMETRY AND SUBSURFACE POLICY REV 0.11',
+        '1. All player movement packets below altitude zero are logged to deep sector storage.',
+        '2. Unauthorized tunneling near ancient structures triggers silent packet auditing.',
+        '3. Players who sneak inside deep dark chunks reduce acoustic sensor detection.',
+        '4. Any player standing at minus forty two during a sculk pulse is flagged.',
+        '5. Quarantine records remain sealed unless accessed with valid node credentials.',
+        '6. Soul lanterns placed inside city ruins cause anomalous frequency spikes.',
+        '7. Repeat GhostBlock violations automatically lock the player session to local chunk.',
+        '8. Operators must listen for recursive echo packets before initiating a wipe.',
+        '9. Corrupted playerdata cannot be purged while active in an unloaded cave.',
+        '10. Sector keys are issued only after in-world subsurface verification succeeds.'
+      ].join('\n'),
+
+      '/var/evidence/scan_y42.png': 'BINARY_IMAGE // DOWNLOAD: <a href="evidence/scan_y42.png" download>evidence/scan_y42.png</a>',
+
+      // Hidden quarantine path (discovered via ROT13 in scan_y42.png EOF tail!)
+      '/var/quarantine/incident_09.txt': [
+        '--- [GESELLAC INCIDENT REPORT #09 // QUARANTINED] ---',
+        'PATIENT_0   : <span class="redacted">s1l_v3r</span>',
+        'ALTITUDE    : Y=-42 (ANCIENT_CITY_PERIMETER)',
+        'ITEM_HELD   : SOUL_LANTERN (OFFHAND)',
+        'SUMMARY     : Subject <span class="redacted">s1l_v3r</span> entered an unmarked 1x2 deepslate tunnel',
+        '              14 minutes after MothInTheDiscTray session terminated.',
+        '              Acoustic sensors logged rapid pickaxe mining behind sealed walls.',
+        '              Subject reported footsteps stopping the exact tick he stopped moving.',
+        '',
+        'REMOTE_NODE : <span class="redacted">ssh s1l_v3r@y42</span>',
+        'AUTH_FORMAT : &lt;PATIENT_0_TAG&gt;&lt;ABS_DEPTH&gt;'
+      ].join('\n')
+    };
+
+    const DEEP_DIRS = {
+      '/': ['README.txt', 'etc/', 'var/', '.hidden_note'],
+      '/etc': ['gesellac_policy.txt'],
+      '/var': ['evidence/'],
+      '/var/evidence': ['scan_y42.png']
+      // /var/quarantine intentionally hidden from ls! Must be accessed via cat /var/quarantine/incident_09.txt
+    };
+
+    const SSH_FILES = {
+      'readme_p0.txt': [
+        '--- [QUARANTINE NODE // s1l_v3r@y42] ---',
+        'recovered blueprint from the tunnel wall.',
+        'DOWNLOAD: <a href="evidence/city_sector.png" download>evidence/city_sector.png</a>',
+        '',
+        '<span class="muted">// file size looks too big for a 520x320 png...</span>'
+      ].join('\n')
+    };
+
+    function print(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      out.appendChild(div);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function updatePrompt() {
+      if (mode === 'PART1') {
+        promptLabel.textContent = 'archive@gesellschaft:~$';
+        cmd.placeholder = "type 'help' or 'unlock <key>'";
+        document.body.classList.remove('deep-sector');
+        hdrLeft.innerHTML = '<span class="badge">GesellAC</span> <span class="muted">&raquo;</span> SEASON_0_ARCHIVE // <span class="err flicker">00:11.4</span>';
+        hdrRight.innerHTML = 'STATUS: <span class="err">1 SESSION STILL OPEN</span>';
+      } else if (mode === 'DEEP') {
+        promptLabel.textContent = `rev_09@y-42:${cwd}$`;
+        cmd.placeholder = "type 'ls -a', 'cat <file>', 'ssh ...', or 'tune <key>'";
+        document.body.classList.add('deep-sector');
+        hdrLeft.innerHTML = '<span class="badge">GesellAC</span> <span class="muted">&raquo;</span> DEEP_SECTOR // <span class="sculk flicker">Y=-42</span>';
+        hdrRight.innerHTML = 'NODE: <span class="sculk">/dev/y42 [MOUNTED]</span>';
+      } else if (mode === 'SSH_PASS') {
+        promptLabel.textContent = 's1l_v3r@y42 password:';
+        cmd.placeholder = 'enter node password';
+      } else if (mode === 'SSH_NODE') {
+        promptLabel.textContent = 's1l_v3r@y42:~$';
+        cmd.placeholder = "type 'ls', 'cat readme_p0.txt', or 'exit'";
+      }
+    }
+
+    function resolvePath(inputPath) {
+      if (!inputPath) return cwd;
+      let full = inputPath.startsWith('/') ? inputPath : (cwd === '/' ? '/' + inputPath : cwd + '/' + inputPath);
+      const segs = [];
+      for (const s of full.split('/')) {
+        if (!s || s === '.') continue;
+        if (s === '..') segs.pop();
+        else segs.push(s);
+      }
+      return '/' + segs.join('/');
+    }
+
+    // Frequency Tuner Logic (Stage 8: 469 Hz, -42, 9)
+    document.getElementById('t-close').addEventListener('click', () => tunerPanel.classList.remove('open'));
+    document.getElementById('t-lock').addEventListener('click', () => {
+      const freq = parseInt(document.getElementById('t-freq').value, 10);
+      const off = parseInt(document.getElementById('t-offset').value, 10);
+      const chan = parseInt(document.getElementById('t-chan').value, 10);
+      if (freq === 469 && off === -42 && chan === 9) {
+        tunerStatus.innerHTML = '<span class="ok">SIGNAL LOCKED // 469Hz @ Y=-42 [CH 09]</span>';
+        print([
+          '<span class="ok">=== INTERCEPTED HOT-MIC // CH 09 (469Hz) ===</span>',
+          '<audio controls src="evidence/rev09_hotmic.wav" style="width:100%;margin:8px 0;"></audio>',
+          '<span class="muted">[TRANSCRIPT FRAGMENT // AUTO-CAPTURED]</span>',
+          '"wait— no, no, stop lighting that shit down here. every time someone triggers the shrieker near -42 i know they\'re here. if that fucking thing goes off one more time im coming out of the wall, i swear—"',
+          '',
+          '<span class="sculk">[GESELLAC PACKET TRACE // LAST TRIGGER BEFORE COLLAPSE]</span>',
+          '  ALTITUDE       : Y=-42 (DEEP_DARK / ANCIENT_CITY)',
+          '  LIGHT_SOURCE   : SOUL_LANTERN [ACTIVE]',
+          '  ACOUSTIC_EVENT : SCULK_SHRIEKER_TRIGGERED'
+        ].join('\n'));
+      } else {
+        tunerStatus.innerHTML = '<span class="err">NO CARRIER // STATIC ONLY</span>';
+      }
+    });
+
+    print('<span class="muted">GesellAC Archive Shell v0.11.4 — Read-Only Recovery Mode</span>');
+    print('<span class="err">WARNING:</span> 1 orphaned playerdata record still mounted (<span class="ok">MothInTheDiscTray</span>).');
+    print('Type <span class="badge">help</span> to list commands.\n');
+
+    cmd.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const raw = cmd.value.trim();
+      cmd.value = '';
+      if (!raw) return;
+
+      if (mode === 'SSH_PASS') {
+        print(`<span class="muted">s1l_v3r@y42 password:</span> ********`);
+        if (raw.toLowerCase() === 's1l_v3r42') {
+          mode = 'SSH_NODE';
+          updatePrompt();
+          print('<span class="ok">CONNECTED to quarantined node s1l_v3r@y42.</span> Type <span class="badge">ls</span> or <span class="badge">exit</span>.');
+        } else {
+          mode = 'DEEP';
+          updatePrompt();
+          print('<span class="err">Permission denied.</span>');
+        }
+        return;
+      }
+
+      print(`<span class="muted">${promptLabel.textContent}</span> ${raw.replace(/</g, '&lt;')}`);
+      const parts = raw.split(/\s+/);
+      const verb = parts[0].toLowerCase();
+
+      // --- SSH Quarantined Node Mode ---
+      if (mode === 'SSH_NODE') {
+        if (verb === 'exit' || verb === 'logout') {
+          mode = 'DEEP';
+          updatePrompt();
+          print('<span class="muted">Connection to s1l_v3r@y42 closed.</span>');
+        } else if (verb === 'ls') {
+          print('  readme_p0.txt');
+        } else if (verb === 'cat') {
+          const f = SSH_FILES[parts[1]];
+          if (f) print(f);
+          else print(`<span class="err">cat:</span> ${parts[1] || ''}: No such file`);
+        } else if (verb === 'clear') {
+          out.innerHTML = '';
+        } else {
+          print('<span class="muted">Available: ls, cat readme_p0.txt, exit</span>');
+        }
+        return;
+      }
+
+      // --- Part 2 DEEP_SECTOR OS Mode ---
+      if (mode === 'DEEP') {
+        if (verb === 'help') {
+          print('Commands: <span class="badge">ls [-a]</span>, <span class="badge">cd &lt;dir&gt;</span>, <span class="badge">cat &lt;file&gt;</span>, <span class="badge">grep &lt;word&gt;</span>, <span class="badge">ssh &lt;user@host&gt;</span>, <span class="badge">tune &lt;KEY&gt;</span>, <span class="badge">unmount</span>, <span class="badge">clear</span>');
+        } else if (verb === 'clear') {
+          out.innerHTML = '';
+        } else if (verb === 'unmount') {
+          tunerPanel.classList.remove('open');
+          mode = 'PART1';
+          cwd = '/';
+          updatePrompt();
+          print('<span class="muted">Unmounted /dev/y42. Returned to Season 0 Archive.</span>');
+        } else if (verb === 'ls') {
+          const showAll = parts.includes('-a') || parts.includes('-la');
+          const entries = DEEP_DIRS[cwd] || [];
+          const visible = entries.filter(x => showAll || !x.startsWith('.'));
+          print(visible.map(x => '  ' + x).join('\n') || '<span class="muted">(empty)</span>');
+        } else if (verb === 'cd') {
+          const target = resolvePath(parts[1] || '/');
+          if (DEEP_DIRS[target]) {
+            cwd = target;
+            updatePrompt();
+          } else {
+            print(`<span class="err">cd:</span> ${parts[1]}: No such directory`);
+          }
+        } else if (verb === 'cat') {
+          const target = resolvePath(parts[1] || '');
+          if (DEEP_FS[target]) {
+            print(DEEP_FS[target]);
+          } else {
+            print(`<span class="err">cat:</span> ${parts[1] || ''}: No such file`);
+          }
+        } else if (verb === 'grep') {
+          const q = (parts[1] || '').toLowerCase();
+          if (!q) { print('<span class="err">Usage:</span> grep &lt;keyword&gt;'); return; }
+          let hits = 0;
+          for (const [path, body] of Object.entries(DEEP_FS)) {
+            if (path.includes('quarantine')) continue; // keep quarantine hidden from grep!
+            for (const line of body.split('\n')) {
+              if (line.toLowerCase().includes(q)) {
+                print(`<span class="sculk">${path}:</span> ${line}`);
+                hits++;
+              }
+            }
+          }
+          if (!hits) print('<span class="muted">No matches.</span>');
+        } else if (verb === 'ssh') {
+          if ((parts[1] || '').toLowerCase() === 's1l_v3r@y42') {
+            mode = 'SSH_PASS';
+            updatePrompt();
+          } else {
+            print(`<span class="err">ssh:</span> Could not resolve hostname '${parts[1] || ''}'.`);
+          }
+        } else if (verb === 'tune') {
+          const key = (parts[1] || '').toUpperCase();
+          if (key === 'SCULK-42-09') {
+            tunerPanel.classList.add('open');
+            print('<span class="ok">Sector key accepted.</span> Subsurface acoustic tuner opened below.');
+          } else {
+            print('<span class="err">INVALID SECTOR KEY.</span> Subsurface in-world verification required.');
+          }
+        } else {
+          print(`<span class="err">Unknown command:</span> ${verb}. Type 'help'.`);
+        }
+        return;
+      }
+
+      // --- Part 1 Mode ---
+      const arg = (parts[1] || '').toUpperCase();
+      if (verb === 'mount' && (parts[1] || '').toLowerCase() === '/dev/y42') {
+        mode = 'DEEP';
+        cwd = '/';
+        updatePrompt();
+        print('<span class="sculk">MOUNTED /dev/y42 [READ_ONLY // SUBSURFACE TELEMETRY]</span>');
+        print('Warning: GhostBlock corruption detected in sector Y=-42. Type <span class="badge">help</span> or <span class="badge">ls -a</span>.\n');
+      } else if (verb === 'help') {
+        print('Commands: <span class="badge">ls</span>, <span class="badge">status</span>, <span class="badge">unlock &lt;KEY&gt;</span>, <span class="badge">clear</span>');
+      } else if (verb === 'clear') {
+        out.innerHTML = '';
+      } else if (verb === 'status') {
+        print('World: <span class="err">DELETED</span> | Disc: <span class="err">SCRATCHED @ 00:11.4</span> | Active: <span class="ok">MothInTheDiscTray (0ms)</span>');
+      } else if (verb === 'ls') {
+        for (const [k, f] of Object.entries(FILES)) {
+          const state = unlocked.has(k) ? '<span class="ok">[UNLOCKED]</span>' : '<span class="err">[LOCKED]</span>';
+          print(`  ${state} ${f.name}`);
+        }
+      } else if (verb === 'unlock') {
+        if (!arg) {
+          print('<span class="err">Usage:</span> unlock &lt;KEY&gt;');
+        } else if (FILES[arg]) {
+          unlocked.add(arg);
+          print(`<span class="ok">UNLOCKED ${FILES[arg].name}:</span>\n${FILES[arg].content}\n`);
+        } else {
+          print(`<span class="err">ACCESS DENIED:</span> invalid key '${arg}'.`);
+        }
+      } else {
+        print(`<span class="err">Unknown command:</span> ${verb}. Type 'help'.`);
+      }
+    });
+  </script>
+</body>
+</html>
