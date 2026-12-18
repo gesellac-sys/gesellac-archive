@@ -202,7 +202,7 @@
         </div>
         <div class="tuner-field">
           <label for="t-seal">S0_ARCHIVE_SEAL</label>
-          <input id="t-seal" type="text" placeholder="Part 1 key" />
+          <input id="t-seal" type="text" placeholder="" />
         </div>
       </div>
       <div class="tuner-actions">
@@ -325,21 +325,18 @@
 
       '/.hidden_note': [
         '--- [rev_09 // 03:17 AM] ---',
-        'a picture is just bytes until the end.',
-        'read past IEND.'
+        'it doesnt end where it looks like it ends.'
       ].join('\n'),
 
       '/etc/gesellac_policy.txt': [
         'GESELLAC SUBSURFACE CONTAINMENT POLICY (REV 09)',
-        '1. All operators must triangulate acoustic drift before entering deep sectors.',
-        '2. Record three separate subsurface depths across isolated caverns.',
-        '3. First node resides inside a deep dark biome near minus forty two.',
-        '4. Second node resides at the lowest bedrock layer in total darkness.',
-        '5. Third node resides inside a dripstone cave below sea level.',
-        '6. Sneak for three seconds at each node to capture the sector fragment.',
-        '7. Repeat GhostBlock violations lock the player session to local chunk.',
-        '8. Operators must listen for recursive echo packets before initiating a wipe.',
-        '9. Sector keys are issued only after all three nodes verify cleanly.'
+        '1. Subsurface triangulation requires three stationary acoustic locks.',
+        '2. Keep low and silent at each lock until the carrier resolves.',
+        '3. Lock I: ancient silence.',
+        '4. Lock II: the bottom of the world, unlit.',
+        '5. Lock III: beneath the hanging stone.',
+        '6. Repeat GhostBlock violations lock the player session to local chunk.',
+        '7. Sector keys resolve only after all three locks verify.'
       ].join('\n'),
 
       '/var/evidence/scan_y42.png': 'BINARY_IMAGE // DOWNLOAD: <a href="scan_y42.png" download>scan_y42.png</a>',
@@ -348,8 +345,7 @@
       '/var/quarantine/incident_09.txt': [
         '--- [GESELLAC INCIDENT REPORT #09 // QUARANTINED] ---',
         'PATIENT_0   : <span class="redacted">s1l_v3r</span>',
-        'ALTITUDE    : Y=-42 (ANCIENT_CITY_PERIMETER)',
-        'ITEM_HELD   : SOUL_LANTERN (OFFHAND)',
+        'ALTITUDE    : Y=-42',
         'SUMMARY     : Subject <span class="redacted">s1l_v3r</span> entered an unmarked 1x2 deepslate tunnel',
         '              14 minutes after MothInTheDiscTray session terminated.',
         '              Acoustic sensors logged rapid pickaxe mining behind sealed walls.',
@@ -371,13 +367,12 @@
         'kuro_v2 and zenith_pvp went to sleep before the wipe. moth stayed in his quiet room.',
         'i just kept digging 1x2 tunnels for four hours while muted in vc so i didnt have to hear them.',
         'at least at y=-42 nobody bothers me. its dark and quiet until some idiot walks in',
-        'holding a blue lantern and sets off the shriekers.',
+        'and wakes everything up.',
         '',
         'gesellac keeps flagging me for GhostBlock every time i close my eyes.',
         'if u found this from my pfp stop looking at my profile bro.',
         'leave me alone.',
         '',
-        '<span class="sculk">// VIGENERE [KEY: DISPLAY_NAME]</span>',
         'JWC DLNS ZW n1z_g3m090942'
       ].join('\n')
     };
@@ -448,16 +443,12 @@
       const seal = (document.getElementById('t-seal').value || '').trim().toUpperCase();
       const sealOk = (seal === 'QUIETROOM' || seal === 'SAVEDME');
       if (freq === 469 && off === -42 && chan === 9 && sealOk) {
-        tunerStatus.innerHTML = '<span class="ok">SIGNAL LOCKED // 469Hz @ Y=-42 [CH 09 // SEAL VERIFIED]</span>';
+        tunerStatus.innerHTML = '<span class="ok">SIGNAL LOCKED // 469Hz @ Y=-42 [CH 09]</span>';
         print([
           '<span class="ok">=== INTERCEPTED HOT-MIC // CH 09 (469Hz) ===</span>',
           '<audio controls src="rev09_hotmic.wav" style="width:100%;margin:8px 0;"></audio>',
-          'RAW AUDIO: <a href="rev09_hotmic.wav" download>rev09_hotmic.wav</a>',
-          '',
-          '<span class="muted">[SIGNAL INTEGRITY: 6.5kHz - 15.5kHz CARRIER ANOMALY DETECTED]</span>'
+          'RAW AUDIO: <a href="rev09_hotmic.wav" download>rev09_hotmic.wav</a>'
         ].join('\n'));
-      } else if (freq === 469 && off === -42 && chan === 9 && !sealOk) {
-        tunerStatus.innerHTML = '<span class="err">CARRIER FOUND // MISSING SEASON 0 ARCHIVE SEAL</span>';
       } else {
         tunerStatus.innerHTML = '<span class="err">NO CARRIER // STATIC ONLY</span>';
       }
@@ -583,8 +574,7 @@
       if (verb === 'mount' && (parts[1] || '').toLowerCase() === '/dev/y42') {
         const sealTs = (parts[2] || '').trim();
         if (sealTs !== '00:11.4') {
-          print('<span class="err">LOCKED:</span> Partition /dev/y42 is sealed behind the Season 0 wipe timestamp.');
-          print('<span class="muted">Usage: mount /dev/y42 &lt;WIPE_TIMESTAMP&gt; (check Season 0 final backup log)</span>\n');
+          print('<span class="err">mount:</span> /dev/y42: seal required.\n');
           return;
         }
         mode = 'DEEP';
