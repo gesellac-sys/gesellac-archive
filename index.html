@@ -539,7 +539,7 @@
           if (!q) { print('<span class="err">Usage:</span> grep &lt;keyword&gt;'); return; }
           let hits = 0;
           for (const [path, body] of Object.entries(DEEP_FS)) {
-            if (path.includes('quarantine')) continue; // keep quarantine hidden from grep!
+            if (path.includes('quarantine') || path.startsWith('/home/')) continue; // keep hidden paths out of grep!
             for (const line of body.split('\n')) {
               if (line.toLowerCase().includes(q)) {
                 print(`<span class="sculk">${path}:</span> ${line}`);
