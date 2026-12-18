@@ -200,6 +200,10 @@
           <label for="t-chan">CHANNEL_ID</label>
           <input id="t-chan" type="number" value="1" />
         </div>
+        <div class="tuner-field">
+          <label for="t-seal">S0_ARCHIVE_SEAL</label>
+          <input id="t-seal" type="text" placeholder="Part 1 key" />
+        </div>
       </div>
       <div class="tuner-actions">
         <button class="tuner-btn" id="t-lock">LOCK SIGNAL</button>
@@ -321,22 +325,21 @@
 
       '/.hidden_note': [
         '--- [rev_09 // 03:17 AM] ---',
-        'dont open the sonar scan in chrome bro, look at the raw file.',
-        'gesellac leaves garbage at the bottom of the png.'
+        'a picture is just bytes until the end.',
+        'read past IEND.'
       ].join('\n'),
 
       '/etc/gesellac_policy.txt': [
-        'GESELLAC AUTOMATED TELEMETRY AND SUBSURFACE POLICY REV 0.11',
-        '1. All player movement packets below altitude zero are logged to deep sector storage.',
-        '2. Unauthorized tunneling near ancient structures triggers silent packet auditing.',
-        '3. Players who sneak inside deep dark chunks reduce acoustic sensor detection.',
-        '4. Any player standing at minus forty two during a sculk pulse is flagged.',
-        '5. Quarantine records remain sealed unless accessed with valid node credentials.',
-        '6. Soul lanterns placed inside city ruins cause anomalous frequency spikes.',
-        '7. Repeat GhostBlock violations automatically lock the player session to local chunk.',
+        'GESELLAC SUBSURFACE CONTAINMENT POLICY (REV 09)',
+        '1. All operators must triangulate acoustic drift before entering deep sectors.',
+        '2. Record three separate subsurface depths across isolated caverns.',
+        '3. First node resides inside a deep dark biome near minus forty two.',
+        '4. Second node resides at the lowest bedrock layer in total darkness.',
+        '5. Third node resides inside a dripstone cave below sea level.',
+        '6. Sneak for three seconds at each node to capture the sector fragment.',
+        '7. Repeat GhostBlock violations lock the player session to local chunk.',
         '8. Operators must listen for recursive echo packets before initiating a wipe.',
-        '9. Corrupted playerdata cannot be purged while active in an unloaded cave.',
-        '10. Sector keys are issued only after in-world subsurface verification succeeds.'
+        '9. Sector keys are issued only after all three nodes verify cleanly.'
       ].join('\n'),
 
       '/var/evidence/scan_y42.png': 'BINARY_IMAGE // DOWNLOAD: <a href="scan_y42.png" download>scan_y42.png</a>',
@@ -353,7 +356,7 @@
         '              Subject reported footsteps stopping the exact tick he stopped moving.',
         '',
         'REMOTE_NODE : <span class="redacted">ssh s1l_v3r@y42</span>',
-        'AUTH_FORMAT : &lt;PATIENT_0_TAG&gt;&lt;ABS_DEPTH&gt;',
+        'AUTH_STATUS : CREDENTIALS MOVED TO LINKED EXTERNAL CACHE',
         'LINKED_EXT  : discord://rheavillanueva_09'
       ].join('\n'),
 
@@ -365,12 +368,17 @@
         'but i literally hear someone mining right behind my wall even when my pc is off.',
         '',
         'moth logged out and left me down here.',
+        'kuro_v2 and zenith_pvp went to sleep before the wipe. moth stayed in his quiet room.',
+        'i just kept digging 1x2 tunnels for four hours while muted in vc so i didnt have to hear them.',
         'at least at y=-42 nobody bothers me. its dark and quiet until some idiot walks in',
         'holding a blue lantern and sets off the shriekers.',
         '',
         'gesellac keeps flagging me for GhostBlock every time i close my eyes.',
         'if u found this from my pfp stop looking at my profile bro.',
-        'leave me alone.'
+        'leave me alone.',
+        '',
+        '<span class="sculk">// VIGENERE [KEY: DISPLAY_NAME]</span>',
+        'JWC DLNS ZW n1z_g3m090942'
       ].join('\n')
     };
 
@@ -386,9 +394,7 @@
       'readme_p0.txt': [
         '--- [QUARANTINE NODE // s1l_v3r@y42] ---',
         'recovered blueprint from the tunnel wall.',
-        'DOWNLOAD: <a href="city_sector.png" download>city_sector.png</a>',
-        '',
-        '<span class="muted">// file size looks too big for a 520x320 png...</span>'
+        'DOWNLOAD: <a href="city_sector.png" download>city_sector.png</a>'
       ].join('\n')
     };
 
@@ -433,25 +439,25 @@
       return '/' + segs.join('/');
     }
 
-    // Frequency Tuner Logic (Stage 8: 469 Hz, -42, 9)
+    // Frequency Tuner Logic (Stage 9: 469 Hz, -42, 9 + Part 1 Archive Seal: QUIETROOM or SAVEDME)
     document.getElementById('t-close').addEventListener('click', () => tunerPanel.classList.remove('open'));
     document.getElementById('t-lock').addEventListener('click', () => {
       const freq = parseInt(document.getElementById('t-freq').value, 10);
       const off = parseInt(document.getElementById('t-offset').value, 10);
       const chan = parseInt(document.getElementById('t-chan').value, 10);
-      if (freq === 469 && off === -42 && chan === 9) {
-        tunerStatus.innerHTML = '<span class="ok">SIGNAL LOCKED // 469Hz @ Y=-42 [CH 09]</span>';
+      const seal = (document.getElementById('t-seal').value || '').trim().toUpperCase();
+      const sealOk = (seal === 'QUIETROOM' || seal === 'SAVEDME');
+      if (freq === 469 && off === -42 && chan === 9 && sealOk) {
+        tunerStatus.innerHTML = '<span class="ok">SIGNAL LOCKED // 469Hz @ Y=-42 [CH 09 // SEAL VERIFIED]</span>';
         print([
           '<span class="ok">=== INTERCEPTED HOT-MIC // CH 09 (469Hz) ===</span>',
           '<audio controls src="rev09_hotmic.wav" style="width:100%;margin:8px 0;"></audio>',
-          '<span class="muted">[TRANSCRIPT FRAGMENT // AUTO-CAPTURED]</span>',
-          '"wait— no, no, stop lighting that shit down here. every time someone triggers the shrieker near -42 i know they\'re here. if that fucking thing goes off one more time im coming out of the wall, i swear—"',
+          'RAW AUDIO: <a href="rev09_hotmic.wav" download>rev09_hotmic.wav</a>',
           '',
-          '<span class="sculk">[GESELLAC PACKET TRACE // LAST TRIGGER BEFORE COLLAPSE]</span>',
-          '  ALTITUDE       : Y=-42 (DEEP_DARK / ANCIENT_CITY)',
-          '  LIGHT_SOURCE   : SOUL_LANTERN [ACTIVE]',
-          '  ACOUSTIC_EVENT : SCULK_SHRIEKER_TRIGGERED'
+          '<span class="muted">[SIGNAL INTEGRITY: 6.5kHz - 15.5kHz CARRIER ANOMALY DETECTED]</span>'
         ].join('\n'));
+      } else if (freq === 469 && off === -42 && chan === 9 && !sealOk) {
+        tunerStatus.innerHTML = '<span class="err">CARRIER FOUND // MISSING SEASON 0 ARCHIVE SEAL</span>';
       } else {
         tunerStatus.innerHTML = '<span class="err">NO CARRIER // STATIC ONLY</span>';
       }
@@ -469,7 +475,7 @@
 
       if (mode === 'SSH_PASS') {
         print(`<span class="muted">s1l_v3r@y42 password:</span> ********`);
-        if (raw.toLowerCase() === 's1l_v3r42') {
+        if (raw.toLowerCase() === 's1l_v3r090942') {
           mode = 'SSH_NODE';
           updatePrompt();
           print('<span class="ok">CONNECTED to quarantined node s1l_v3r@y42.</span> Type <span class="badge">ls</span> or <span class="badge">exit</span>.');
@@ -575,10 +581,16 @@
       // --- Part 1 Mode ---
       const arg = (parts[1] || '').toUpperCase();
       if (verb === 'mount' && (parts[1] || '').toLowerCase() === '/dev/y42') {
+        const sealTs = (parts[2] || '').trim();
+        if (sealTs !== '00:11.4') {
+          print('<span class="err">LOCKED:</span> Partition /dev/y42 is sealed behind the Season 0 wipe timestamp.');
+          print('<span class="muted">Usage: mount /dev/y42 &lt;WIPE_TIMESTAMP&gt; (check Season 0 final backup log)</span>\n');
+          return;
+        }
         mode = 'DEEP';
         cwd = '/';
         updatePrompt();
-        print('<span class="sculk">MOUNTED /dev/y42 [READ_ONLY // SUBSURFACE TELEMETRY]</span>');
+        print('<span class="sculk">MOUNTED /dev/y42 [READ_ONLY // SUBSURFACE TELEMETRY // SEAL 00:11.4]</span>');
         print('Warning: GhostBlock corruption detected in sector Y=-42. Type <span class="badge">help</span> or <span class="badge">ls -a</span>.\n');
       } else if (verb === 'help') {
         print('Commands: <span class="badge">ls</span>, <span class="badge">status</span>, <span class="badge">unlock &lt;KEY&gt;</span>, <span class="badge">clear</span>');
